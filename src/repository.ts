@@ -55,3 +55,7 @@ export function updateStock(id: string, newStock: number): Product | undefined {
 export function getUniqueTags(allTags: string[]): string[] {
   return [...new Set(allTags)];
 }
+
+export function getAllProducts():Product[]{
+    return[...productStore.values()];
+}
