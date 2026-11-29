@@ -1,5 +1,6 @@
-import express, {Request,Response} from 'express'
-import { Product, validateCreateProductInput } from "./product";
+import express, {Request,Response} from 'express';
+import { randomUUID } from "node:crypto";
+import { CreateProductInput, Product, validateCreateProductInput } from "./product";
 import {
   addProduct,
   deleteProduct,
@@ -26,6 +27,48 @@ app.get("/products",(_req:Request,res:Response)=>{
   res.status(200).json({data:products,count:products.length})
 })
 
+
+app.get("/products/:id",(req:Request,res:Response)=>{
+  const id= req.params.id;
+  if(typeof(id)!=="string"){
+    return res.status(400).json({message:"Invalid Product id"})
+  }
+  const product =getProduct(id);
+
+  if(!product){
+    return res.status(404).json({message:"Product Not Found"})
+  }
+
+  return res.status(200).json(product)
+});
+
+app.post("/products",(req:Request,res:Response)=>{
+  const result = validateCreateProductInput(req.body);
+  if(!result.isValid){
+    return res.status(400).json({
+      error:result.errors,
+    });
+  }
+
+  const body = req.body as CreateProductInput;
+  const now = new Date();
+
+  const newProduct:Product={
+    id: randomUUID(),
+    name: body.name.trim(),
+    description: body.description?.trim(),
+    price:body.price,
+    stock: body.stock,
+    createdAt: now,
+    updatedAt: now
+  };
+
+  addProduct(newProduct);
+
+  return res.status(201).json({
+    data:newProduct,
+  })
+});
 
 
 const t1= validateCreateProductInput({
