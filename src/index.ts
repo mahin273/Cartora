@@ -1,13 +1,32 @@
+import express, {Request,Response} from 'express'
 import { Product, validateCreateProductInput } from "./product";
 import {
   addProduct,
   deleteProduct,
   filterByPriceRange,
+  getAllProducts,
   getProduct,
   getUniqueTags,
   isProductInStock,
   updateStock,
 } from "./repository";
+
+const app= express();
+const PORT = Number(process.env.PORT) || 3000;
+
+app.use(express.json());
+
+app.get("/health", (_req: Request, res: Response) => {
+  res.status(200).json({ status: "ok" });
+});
+
+app.get("/products",(_req:Request,res:Response)=>{
+  const products = getAllProducts();
+
+  res.status(200).json({data:products,count:products.length})
+})
+
+
 
 const t1= validateCreateProductInput({
     name:'IPhone 18 pro max',
@@ -73,3 +92,13 @@ console.log(
 
 console.log("Delete p2:", deleteProduct("prod-2"));
 console.log("Get p2 after delete:", getProduct("prod-2"));
+
+
+
+app.listen(PORT, (error?: Error) => {
+  if (error) {
+    console.error("Failed to start server:", error.message);
+    process.exit(1);
+  }
+  console.log(`Server running on http://localhost:${PORT}`);
+});
