@@ -1,0 +1,45 @@
+@baseUrl = http://localhost:3000
+
+### 1. Health Check
+GET {{baseUrl}}/health
+Accept: application/json
+
+### 2. List All Products
+GET {{baseUrl}}/products
+Accept: application/json
+
+### 3. Create Product (Valid)
+POST {{baseUrl}}/products
+Content-Type: application/json
+
+{
+  "name": "Mechanical Keyboard",
+  "description": "Wireless tactile keyboard",
+  "price": 4500,
+  "stock": 10
+}
+
+### 4. Create Product (Invalid - triggers 400 Bad Request)
+POST {{baseUrl}}/products
+Content-Type: application/json
+
+{
+  "name": "   ",
+  "price": -50,
+  "stock": "ten"
+}
+
+### 5. Get Product by ID
+GET {{baseUrl}}/products/prod-1
+Accept: application/json
+
+### 6. Update Product (Partial Update)
+PATCH {{baseUrl}}/products/prod-1
+Content-Type: application/json
+
+{
+  "stock": 25
+}
+
+### 7. Delete Product
+DELETE {{baseUrl}}/products/prod-1
