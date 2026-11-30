@@ -1,6 +1,6 @@
-import express, {Request,Response} from 'express';
+import express, {NextFunction,Request,Response} from 'express';
 import { randomUUID } from "node:crypto";
-import { CreateProductInput, Product, validateCreateProductInput } from "./product";
+import { CreateProductInput, Product, UpdateProductInput, validateCreateProductInput, validateUpdateProductInput } from "./product";
 import {
   addProduct,
   deleteProduct,
@@ -9,13 +9,19 @@ import {
   getProduct,
   getUniqueTags,
   isProductInStock,
+  updateProduct,
   updateStock,
 } from "./repository";
 
 const app= express();
 const PORT = Number(process.env.PORT) || 3000;
-
 app.use(express.json());
+app.use((err: Error, _req: Request, res: Response, next: NextFunction) => {
+  if (err instanceof SyntaxError && "body" in err) {
+    return res.status(400).json({ error: "Malformed JSON body" });
+  }
+  return next(err);
+});
 
 app.get("/health", (_req: Request, res: Response) => {
   res.status(200).json({ status: "ok" });
@@ -70,6 +76,51 @@ app.post("/products",(req:Request,res:Response)=>{
   })
 });
 
+app.delete("/products/:id",(req:Request,res:Response)=>{
+  const id = req.params.id;
+  if(typeof id !=="string"){
+    return res.status(400).json({
+      message:"Invalid Product ID"
+    })};
+
+    const deleted = deleteProduct(id);
+
+    if(!deleted){
+      return res.status(404).json({
+        message: "Product not found"
+      });
+    }
+
+    return res.status(204).send();
+
+  
+})
+
+
+app.patch("/products/:id",(req:Request,res:Response)=>{
+  const id = req.params.id;
+  if(typeof id !=="string"){
+    return res.status(400).json({
+      message:"Invalid Product ID"
+    })
+  }
+
+  const result = validateUpdateProductInput(req.body);
+  if(!result.isValid){
+    return res.status(400).json({
+      error:result.errors
+    });
+  }
+
+  const body = req.body as UpdateProductInput;
+  const updated = updateProduct(id,body)
+  if(!updated){
+    return res.status(404).json({
+      message: "Product not found"
+    })
+  }
+  return res.status(200).json({data:updated})
+});
 
 const t1= validateCreateProductInput({
     name:'IPhone 18 pro max',
