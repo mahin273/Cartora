@@ -1,4 +1,4 @@
-import { Product } from "./product";
+import { Product,UpdateProductInput } from "./product";
 
 export const productStore= new Map<string,Product>();
 
@@ -58,4 +58,24 @@ export function getUniqueTags(allTags: string[]): string[] {
 
 export function getAllProducts():Product[]{
     return[...productStore.values()];
+}
+
+export function updateProduct(id:string,updates:UpdateProductInput):Product | undefined{
+    const existing = getProduct(id);
+
+    if(!existing){
+        return undefined
+    }
+
+    const updatedProduct: Product={
+        ...existing,
+        name:updates.name!==undefined? updates.name.trim():existing.name,
+        description:updates.description!==undefined? updates.description.trim():existing.description,
+        price: updates.price?? existing.price,
+        stock:updates.stock?? existing.stock,
+        updatedAt: new Date()
+    }
+
+    productStore.set(id,updatedProduct);
+    return updatedProduct;
 }
