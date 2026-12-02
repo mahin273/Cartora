@@ -20,7 +20,7 @@ export function validateCreateProductInput(input:unknown):{
     isValid:boolean;
     errors:string[]}{
         const errors: string[]=[];
-    if(!input || typeof input!== 'object'){
+    if(!input || typeof input!== 'object' || Array.isArray(input)){
 
         return{isValid:false,errors:['Input Must be a valid json obj']}
     }
@@ -39,7 +39,7 @@ export function validateCreateProductInput(input:unknown):{
         errors.push('Price should be number and positive')
     }
 
-    if(typeof body.stock!=="number" || body.stock<0){
+    if(typeof body.stock!=="number" ||!Number.isInteger(body.stock) || body.stock<0){
         errors.push('Stock must be number and positive')
     }
 
